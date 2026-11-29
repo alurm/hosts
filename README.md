@@ -1,18 +1,7 @@
-# All roads lead to Rome
+# hosts: Configuration for the computers I use
 
-> Rome wasn't built in a day. \
-> — *Li Proverbe au Vilain*
+- **[pi]**: A NixOS configuration for a Raspberry Pi 5 booting from a Btrfs USB SSD, reachable over Tailscale
+- **[mac]**: A configuration for macOS
 
-Configuration for the computers I use.
-
-## Glossary
-
-### [mac](mac)
-
-#### Etymology
-
-From *Mac*, clipping of *Macintosh*.
-
-#### Noun
-
-1. The directory holding parts of my macOS configuration.
+[pi]: pi
+[mac]: mac

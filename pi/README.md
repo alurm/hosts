@@ -1,6 +1,6 @@
 # Pi
 
-A NixOS configuration for a Raspberry Pi 5 booting from a BTRFS USB SSD, reachable over Tailscale.
+A NixOS configuration for a Raspberry Pi 5 booting from a Btrfs USB SSD, reachable over Tailscale.
 
 Kudos to the [nixos-raspberrypi] project for making this easier.
 
