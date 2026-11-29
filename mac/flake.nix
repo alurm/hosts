@@ -64,7 +64,6 @@
             system
             writeShellApplication
             ;
-          my = info;
         })
 
         # Some of my own software
