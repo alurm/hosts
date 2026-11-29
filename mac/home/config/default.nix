@@ -38,7 +38,11 @@
     ignore = ''
       .DS_Store
 
-      # Emacs.
+      # Nix
+
+      result
+
+      # Emacs
 
       *~
       .\#*
