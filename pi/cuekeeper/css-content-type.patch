@@ -1,0 +1,9 @@
+--- a/server/server.ml
++++ b/server/server.ml
+@@ -50,4 +50,6 @@
+         if Filename.check_suffix path ".html" then
+           Cohttp.Header.init_with "Content-Type" "text/html"
++        else if Filename.check_suffix path ".css" then
++          Cohttp.Header.init_with "Content-Type" "text/css"
+         else if Filename.check_suffix path ".manifest" then
+           Cohttp.Header.init_with "Content-Type" "text/cache-manifest"

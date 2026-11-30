@@ -17,11 +17,23 @@
     ADMIN_PASSWORD_SALT = "dCfMC9_5uBFW05kbcJhkJSs0UFpSnrQoSnkTc1Uuhh4";
   };
 
-  # ssh pi tailscale serve --service svc:tiddlypwa --http=80 /etc/tiddlypwa.html
-  environment.etc."tiddlypwa.html".text = let
-    url = "https://tiddlypwa.snakebird-roach.ts.net/uEHetMwBRLwVsGlC4V2a1/app.html";
-  in ''
-    <!doctype html>
-    <meta http-equiv="refresh" content="0; url=${lib.escapeXML url}">
-  '';
+  # Allow adding HTTP shorthand redirects to longer HTTPS services.
+  # ssh pi tailscale serve --service svc:<name> --http=80 /etc/<name>.html
+  environment.etc = builtins.foldl' (env: service:
+    env
+    // {
+      ${service + ".html"}.text = ''
+        <!doctype html>
+        <meta http-equiv="refresh" content="0; url=${
+          lib.escapeXML "https://${service}.snakebird-roach.ts.net/${
+            {
+              tiddlypwa = "uEHetMwBRLwVsGlC4V2a1/app.html";
+              cuekeeper = "";
+            }.${
+              service
+            }
+          }"
+        }">
+      '';
+    }) {} ["tiddlypwa" "cuekeeper"];
 }

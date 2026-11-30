@@ -8,6 +8,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tiddlypwa.url = ./tiddlypwa;
+    cuekeeper.url = ./cuekeeper;
   };
 
   outputs = {
@@ -16,7 +17,10 @@
     nixos-raspberrypi,
     disko,
     tiddlypwa,
+    cuekeeper,
   }: {
+    packages = cuekeeper.packages;
+
     nixosConfigurations = {
       bootstrap = self.nixosConfigurations.pi.extendModules {
         modules = [{pi.bootstrap = true;}];
@@ -34,6 +38,7 @@
           ./bootstrap.nix
 
           tiddlypwa.nixosModules.default
+          cuekeeper.nixosModules.default
         ];
       };
     };
