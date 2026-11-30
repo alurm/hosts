@@ -139,7 +139,7 @@
         "tiddlypwa": "tiddlypwa"
       }
     },
-    "tiddlypwa": {
+    "src": {
       "flake": false,
       "locked": {
         "lastModified": 1743636862,
@@ -155,6 +155,20 @@
         "type": "git",
         "url": "https://codeberg.org/valpackett/tiddlypwa"
       }
+    },
+    "tiddlypwa": {
+      "inputs": {
+        "src": "src"
+      },
+      "locked": {
+        "path": "tiddlypwa",
+        "type": "path"
+      },
+      "original": {
+        "path": "tiddlypwa",
+        "type": "path"
+      },
+      "parent": []
     }
   },
   "root": "root",

@@ -7,10 +7,7 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    tiddlypwa = {
-      flake = false;
-      url = "git+https://codeberg.org/valpackett/tiddlypwa?ref=release";
-    };
+    tiddlypwa.url = ./tiddlypwa;
   };
 
   outputs = {
@@ -30,11 +27,13 @@
         modules = [
           nixos-raspberrypi.nixosModules.raspberry-pi-5.base
           disko.nixosModules.disko
+
           ./disk.nix
           ./configuration.nix
           ./specifics.nix
           ./bootstrap.nix
-          (import ./tiddlypwa.nix tiddlypwa)
+
+          tiddlypwa.nixosModules.default
         ];
       };
     };
