@@ -8,11 +8,16 @@
   };
 in
   scope.cuekeeper.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [./css-content-type.patch];
+    patches = (old.patches or []) ++ [
+      ./static-media-types.patch
+      ./installable-offline.patch
+    ];
     
     postBuild =
       (old.postBuild or "")
       + ''
+        cp ${./icon-192.png} server/pwa/icon-192.png
+        cp ${./icon-512.png} server/pwa/icon-512.png
         make \
           `# Skip interactively creating a certificate, which would fail.` \
           -o server/conf/server.pem \

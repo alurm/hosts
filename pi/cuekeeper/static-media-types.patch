@@ -1,0 +1,17 @@
+diff --git a/server/server.ml b/server/server.ml
+index ef7cf92..d4fd629 100644
+--- a/server/server.ml
++++ b/server/server.ml
+@@ -49,6 +49,12 @@ module Make (Store:Irmin.S with type branch = string and type hash = Digestif.SH
+       let headers =
+         if Filename.check_suffix path ".html" then
+           Cohttp.Header.init_with "Content-Type" "text/html"
++        else if Filename.check_suffix path ".css" then
++          Cohttp.Header.init_with "Content-Type" "text/css"
++        else if Filename.check_suffix path ".js" then
++          Cohttp.Header.init_with "Content-Type" "text/javascript"
++        else if Filename.check_suffix path ".ico" then
++          Cohttp.Header.init_with "Content-Type" "image/vnd.microsoft.icon"
+         else if Filename.check_suffix path ".manifest" then
+           Cohttp.Header.init_with "Content-Type" "text/cache-manifest"
+         else

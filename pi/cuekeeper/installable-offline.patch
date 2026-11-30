@@ -1,0 +1,127 @@
+diff --git a/Makefile b/Makefile
+index 7c60e68..27435fa 100644
+--- a/Makefile
++++ b/Makefile
+@@ -58,7 +58,8 @@ server: server/conf/server.pem
+ 	cp -r resources _build/static/
+ 	dune build --profile=release ./js/client.bc.js
+ 	cp _build/default/js/client.bc.js _build/static/resources/js/cuekeeper.js
+-	sed 's!_build/default/js/client.bc.js!resources/js/cuekeeper.js!;s!var ck_use_server=false;!var ck_use_server=true;!' test.html > _build/static/index.html
++	sed -e 's!_build/default/js/client.bc.js!resources/js/cuekeeper.js!;s!var ck_use_server=false;!var ck_use_server=true;!' -e 's! manifest="/cache.manifest"!!' -e '/<title>/r server/pwa/head.html' test.html > _build/static/index.html
++	sh server/pwa/build.sh _build/static
+ 	dune build ./server/main.exe
+ 
+ clean:
+diff --git a/server/pwa/build.sh b/server/pwa/build.sh
+new file mode 100644
+index 0000000..1fb78e2
+--- /dev/null
++++ b/server/pwa/build.sh
+@@ -0,0 +1,17 @@
++#!/bin/sh
++set -eu
++out=$1
++cp server/pwa/manifest.webmanifest server/pwa/icon-*.png "$out/"
++sed -n 's|^resources/.*|  "/&",|p' resources/cache.manifest > "$out/resources.list"
++(
++  cd "$out"
++  cksum index.html manifest.webmanifest icon-*.png
++  while IFS= read -r path; do
++    case "$path" in resources/*) cksum "$path";; esac
++  done < resources/cache.manifest
++) > "$out/checksums"
++version=$(cksum < "$out/checksums")
++sed -e "s/@VERSION@/${version%% *}/" \
++    -e "/@RESOURCES@/r $out/resources.list" -e '/@RESOURCES@/d' \
++    server/pwa/sw.js > "$out/sw.js"
++rm "$out/checksums" "$out/resources.list"
+diff --git a/server/pwa/head.html b/server/pwa/head.html
+new file mode 100644
+index 0000000..7df7c42
+--- /dev/null
++++ b/server/pwa/head.html
+@@ -0,0 +1,6 @@
++    <link rel="manifest" href="/manifest.webmanifest">
++    <script>
++      if ("serviceWorker" in navigator) {
++        navigator.serviceWorker.register("/sw.js").catch(console.error);
++      }
++    </script>
+diff --git a/server/pwa/manifest.webmanifest b/server/pwa/manifest.webmanifest
+new file mode 100644
+index 0000000..4c136f4
+--- /dev/null
++++ b/server/pwa/manifest.webmanifest
+@@ -0,0 +1,8 @@
++{
++  "id": "/", "name": "CueKeeper", "short_name": "CueKeeper",
++  "start_url": "/", "display": "standalone",
++  "icons": [
++    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
++    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
++  ]
++}
+diff --git a/server/pwa/sw.js b/server/pwa/sw.js
+new file mode 100644
+index 0000000..6a20568
+--- /dev/null
++++ b/server/pwa/sw.js
+@@ -0,0 +1,32 @@
++const cacheName = "cuekeeper-shell-@VERSION@";
++const files = [
++  "/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png",
++  // @RESOURCES@
++];
++
++self.addEventListener("install", event => {
++  event.waitUntil(caches.open(cacheName).then(cache =>
++    cache.addAll(files.map(path => new Request(path, {cache: "reload"})))
++  ));
++});
++
++self.addEventListener("activate", event => {
++  event.waitUntil((async () => {
++    for (const name of await caches.keys()) {
++      if (name.startsWith("cuekeeper-shell-") && name !== cacheName) {
++        await caches.delete(name);
++      }
++    }
++    await self.clients.claim();
++  })());
++});
++
++self.addEventListener("fetch", event => {
++  const url = new URL(event.request.url);
++  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.search) return;
++  const path = url.pathname === "/index.html" ? "/" : url.pathname;
++  if (!files.includes(path)) return;
++  event.respondWith(caches.open(cacheName).then(async cache =>
++    (await cache.match(path)) || fetch(event.request)
++  ));
++});
+diff --git a/server/server.ml b/server/server.ml
+index d4fd629..9d2de07 100644
+--- a/server/server.ml
++++ b/server/server.ml
+@@ -15,6 +15,10 @@ let load path =
+ 
+ let resource_paths = [
+   "index.html";
++  "sw.js";
++  "manifest.webmanifest";
++  "icon-192.png";
++  "icon-512.png";
+   "resources/cache.manifest";
+   "resources/css/foundation.css";
+   "resources/css/foundation.min.css";
+@@ -55,6 +59,10 @@ module Make (Store:Irmin.S with type branch = string and type hash = Digestif.SH
+           Cohttp.Header.init_with "Content-Type" "text/javascript"
+         else if Filename.check_suffix path ".ico" then
+           Cohttp.Header.init_with "Content-Type" "image/vnd.microsoft.icon"
++        else if Filename.check_suffix path ".webmanifest" then
++          Cohttp.Header.init_with "Content-Type" "application/manifest+json"
++        else if Filename.check_suffix path ".png" then
++          Cohttp.Header.init_with "Content-Type" "image/png"
+         else if Filename.check_suffix path ".manifest" then
+           Cohttp.Header.init_with "Content-Type" "text/cache-manifest"
+         else
