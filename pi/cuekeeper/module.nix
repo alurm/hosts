@@ -12,6 +12,7 @@ in {
         "server.pem:/etc/cuekeeper/server.pem"
         "server.key:/etc/cuekeeper/server.key"
       ];
+
       Restart = "on-failure";
       RestartSec = "5s";
     };
