@@ -1,0 +1,52 @@
+--- a/src/repr/type_json.ml
++++ b/src/repr/type_json.ml
+@@ -197,17 +197,19 @@
+     let objs = ref 0 in
+     let arrs = ref 0 in
+     let rec aux () =
+-      lexeme e >>= fun l ->
+-      lexemes := l :: !lexemes;
+-      let () =
+-        match l with
+-        | `Os -> incr objs
+-        | `As -> incr arrs
+-        | `Oe -> decr objs
+-        | `Ae -> decr arrs
+-        | `Name _ | `Null | `Bool _ | `String _ | `Float _ -> ()
+-      in
+-      if !objs > 0 || !arrs > 0 then aux () else Ok ()
++      match lexeme e with
++      | Error _ as err -> err
++      | Ok l ->
++          lexemes := l :: !lexemes;
++          let () =
++            match l with
++            | `Os -> incr objs
++            | `As -> incr arrs
++            | `Oe -> decr objs
++            | `Ae -> decr arrs
++            | `Name _ | `Null | `Bool _ | `String _ | `Float _ -> ()
++          in
++          if !objs > 0 || !arrs > 0 then aux () else Ok ()
+     in
+     aux () >|= fun () -> List.rev !lexemes
+ 
+@@ -264,11 +266,14 @@
+   let list l e =
+     expect_lexeme e `As >>= fun () ->
+     let rec aux acc =
+-      lexeme e >>= function
+-      | `Ae -> Ok (List.rev acc)
+-      | lex ->
++      match lexeme e with
++      | Error _ as err -> err
++      | Ok `Ae -> Ok (List.rev acc)
++      | Ok lex ->
+           Json.rewind e lex;
+-          l e >>= fun v -> aux (v :: acc)
++          match l e with
++          | Error _ as err -> err
++          | Ok v -> aux (v :: acc)
+     in
+     aux []
+ 
