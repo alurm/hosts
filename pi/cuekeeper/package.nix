@@ -7,17 +7,22 @@
     ocaml-base-compiler = "4.14.2";
   };
   scope = baseScope.overrideScope (_final: prev: {
+    repr = prev.repr.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./repr-stack.patch];
+    });
     jsonm = prev.jsonm.overrideAttrs (old: {
-      patches = (old.patches or []) ++ [ ./jsonm-stack.patch ];
+      patches = (old.patches or []) ++ [./jsonm-stack.patch];
     });
   });
 in
   scope.cuekeeper.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [
-      ./static-media-types.patch
-      ./installable-offline.patch
-    ];
-    
+    patches =
+      (old.patches or [])
+      ++ [
+        ./static-media-types.patch
+        ./installable-offline.patch
+      ];
+
     postBuild =
       (old.postBuild or "")
       + ''
