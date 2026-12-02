@@ -1,0 +1,49 @@
+--- a/src/jsonm.ml
++++ b/src/jsonm.ml
+@@ -182,6 +182,7 @@
+ type decoder =
+   { u : Uutf.decoder;                          (* Unicode character decoder. *)
+     buf : Buffer.t;                           (* string accumulation buffer. *)
++    mutable reads_left : int;
+     mutable uncut : bool;   (* [true] to bufferize comments and white space. *)
+     mutable s_line : int;                          (* last saved start line. *)
+     mutable s_col : int;                         (* last saved start column. *)
+@@ -212,7 +213,16 @@
+ 
+ let ret_eoi d = `End
+ let ret (v : [< decode | uncut]) k d = d.k <- k; v
+-let rec readc k d = match Uutf.decode d.u with
++(* Bound the number of indirect tail calls on backends such as JavaScript. *)
++exception Resume_decode
++
++let rec readc k d =
++  if d.reads_left = 0 then begin
++    d.k <- readc k;
++    raise Resume_decode
++  end;
++  d.reads_left <- d.reads_left - 1;
++  match Uutf.decode d.u with
+ | `Uchar u -> d.c <- (Uchar.to_int u); k d
+ | `End -> d.c <- ux_eoi; k d
+ | `Await -> ret `Await (readc k) d
+@@ -388,11 +398,17 @@
+   let u = Uutf.decoder ?encoding ~nln src in
+   { u; buf = Buffer.create 1024; uncut = false;
+     s_line = 1; s_col = 0; e_line = 1; e_col = 0;
+-    c = ux_soi; next_name = false; last_start = false; stack = [];
++    c = ux_soi; reads_left = 0; next_name = false; last_start = false; stack = [];
+     k = r_start }
+ 
+-let decode_uncut d = d.uncut <- true; d.k d
+-let rec decode d = match (d.uncut <- false; d.k d) with
++let rec run_decoder d =
++  d.reads_left <- 64;
++  match d.k d with
++  | result -> result
++  | exception Resume_decode -> run_decoder d
++
++let decode_uncut d = d.uncut <- true; run_decoder d
++let decode d = match (d.uncut <- false; run_decoder d) with
+ | #decode as v -> (v :> [> decode])
+ | `Comment _ | `White _ -> assert false
+ 
