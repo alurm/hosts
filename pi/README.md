@@ -4,6 +4,20 @@ A NixOS configuration for a Raspberry Pi 5 booting from a Btrfs USB SSD, reachab
 
 Kudos to the [nixos-raspberrypi] project for making this easier.
 
+## Available services
+
+- **[Tailscale]**: a software-defined mesh virtual private network
+- **[Syncthing]**: an encryption-friendly continuous file synchronization program
+- **[TiddlyPWA]**: an offline-friendly, encrypted, synced notes app
+- **[Miniflux]**: a minimalistic feed reader
+- **[CueKeeper]**: a TiddlyWiki-inspired Getting Things Done task manager with cross-device sync
+
+[Tailscale]: https://tailscale.com
+[Syncthing]: https://syncthing.net
+[TiddlyPWA]: https://tiddly.packett.cool
+[Miniflux]: https://miniflux.app
+[CueKeeper]: https://roscidus.com/blog/blog/2015/04/28/cuekeeper-gitting-things-done-in-the-browser/
+
 ## Installation steps
 
 ### Using the nixos-raspberrypi installer
@@ -72,17 +86,3 @@ User root
 
 [nixos-raspberrypi]: https://github.com/nvmd/nixos-raspberrypi
 [specifics.nix]: ./specifics.nix
-
-## Available services
-
-- **[Tailscale]**: a software-defined mesh virtual private network
-- **[Syncthing]**: an encryption-friendly continuous file synchronization program
-- **[TiddlyPWA]**: an offline-friendly, encrypted, synced notes app
-- **[Miniflux]**: a minimalistic feed reader
-- **[CueKeeper]**: a TiddlyWiki-inspired Getting Things Done task manager with cross-device sync
-
-[Tailscale]: https://tailscale.com
-[Syncthing]: https://syncthing.net
-[TiddlyPWA]: https://tiddly.packett.cool
-[Miniflux]: https://miniflux.app
-[CueKeeper]: https://roscidus.com/blog/blog/2015/04/28/cuekeeper-gitting-things-done-in-the-browser/
