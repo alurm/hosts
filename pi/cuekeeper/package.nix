@@ -2,10 +2,15 @@
   src,
   opam-nix,
 }: let
-  scope = opam-nix.buildOpamProject' {} src {
+  baseScope = opam-nix.buildOpamProject' {} src {
     # Follow the upstream build instructions here.
     ocaml-base-compiler = "4.14.2";
   };
+  scope = baseScope.overrideScope (_final: prev: {
+    jsonm = prev.jsonm.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [ ./jsonm-stack.patch ];
+    });
+  });
 in
   scope.cuekeeper.overrideAttrs (old: {
     patches = (old.patches or []) ++ [
