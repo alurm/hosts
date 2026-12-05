@@ -1,0 +1,182 @@
+diff --git a/js/client.ml b/js/client.ml
+index 14bba45..8d96a86 100644
+--- a/js/client.ml
++++ b/js/client.ml
+@@ -38,6 +38,48 @@ let server =
+     |> Uri.of_string
+   ) else None
+ 
++(* A key exists exactly when its area is hidden in Work. Separate keys let
++ * tabs change different areas without overwriting one another's choices. *)
++let hidden_prefix = "CueKeeper.work.hidden."
++
++let save_area_visibility id visible =
++  try
++    let storage = Lazy.force Ck_authn_RPC.storage in
++    let key = Js.string (hidden_prefix ^ Ck_id.to_string id) in
++    if visible then storage##removeItem key else storage##setItem key (Js.string "1")
++  with _ -> ()  (* Storage may be disabled; the filter still works in this tab. *)
++
++let watch_hidden_areas model =
++  let refresh () =
++    let read () =
++      let storage = Lazy.force Ck_authn_RPC.storage in
++      let ids = ref Ck_id.S.empty in
++      for i = 0 to storage##.length - 1 do
++        Js.Opt.iter (storage##key i) (fun key ->
++          let key = Js.to_string key in
++          if String.starts_with ~prefix:hidden_prefix key then (
++            let start = String.length hidden_prefix in
++            let id = String.sub key start (String.length key - start) in
++            ids := Ck_id.S.add (Ck_id.of_string id) !ids
++          )
++        )
++      done;
++      !ids
++    in
++    Option.iter (M.restore_hidden_areas model) (try Some (read ()) with _ -> None)
++  in
++  let on_storage (event : Dom_html.storageEvent Js.t) =
++    (* clear() has a null key. Read current storage even if events queued up. *)
++    (match Js.Opt.to_option event##.key with
++     | None -> refresh ()
++     | Some key when String.starts_with ~prefix:hidden_prefix (Js.to_string key) -> refresh ()
++     | Some _ -> ());
++    Js._true
++  in
++  ignore (Dom_html.addEventListener Dom_html.window (Dom_html.Event.make "storage")
++            (Dom_html.handler on_storage) Js._false);
++  refresh ()
++
+ let start (main:#Dom.node Js.t) =
+   Lwt.catch
+     (fun () ->
+@@ -46,7 +88,8 @@ let start (main:#Dom.node Js.t) =
+         let date = Unix.time () |> Int64.of_float in
+         Irmin.Info.v ~date ~author:"User" s in
+       Store.Repo.v config >>= fun repo ->
+-      M.make ?server (Git.make repo task) >>= fun m ->
++      M.make ?server ~on_area_visibility:save_area_visibility (Git.make repo task) >>= fun m ->
++      watch_hidden_areas m;
+       let icon =
+         let open Tyxml_js in
+         let href = M.alert m >|~= (function
+diff --git a/lib/ck_model.ml b/lib/ck_model.ml
+index cffbf11..e8ee69e 100644
+--- a/lib/ck_model.ml
++++ b/lib/ck_model.ml
+@@ -193,6 +193,7 @@ module Make(Clock : Ck_clock.S)
+     mutable keep_me : unit React.S.t list;
+     alert : bool React.S.t;
+     mutable review_mode : review_mode;
++    on_area_visibility : Ck_id.t -> bool -> unit;  (* true when visible *)
+     hidden_areas : Ck_id.S.t ref;   (* Filter in Work tab *)
+     client : Client.t option;
+     server_head : Digestif.SHA1.t option React.S.t;
+@@ -984,7 +985,8 @@ module Make(Clock : Ck_clock.S)
+   let revert t entry =
+     Up.revert ~repo:t.repo t.master entry
+ 
+-  let make ?(branch="master") ?server repo =
++  let make ?(branch="master") ?server
++      ?(on_area_visibility=fun _ _ -> ()) repo =
+     let did_init = ref false in
+     let on_update, set_on_update = Lwt.wait () in
+     Git.Repository.branch repo Ck_client.tracking_branch >>= fun server_branch ->
+@@ -1014,7 +1016,7 @@ module Make(Clock : Ck_clock.S)
+       details = Ck_id.M.empty;
+       review_mode = `Done;
+       keep_me = [];
+-      hidden_areas;
++      hidden_areas; on_area_visibility;
+       client;
+       server_head;
+     } in
+@@ -1064,17 +1066,24 @@ module Make(Clock : Ck_clock.S)
+     with Exit -> () end;
+     !results
+ 
+-  let set_hidden t area h =
++  let restore_hidden_areas t ids =
++    if not (Ck_id.S.equal !(t.hidden_areas) ids) then (
++      t.hidden_areas := ids;
++      t.update_tree t.r
++    )
++
++  let set_hidden t area visible =
++    let id = R.Node.uuid area in
+     let areas =
+       !(t.hidden_areas)
+-      |> (if h then Ck_id.S.remove else Ck_id.S.add) (R.Node.uuid area)
++      |> (if visible then Ck_id.S.remove else Ck_id.S.add) id
+       |> Ck_id.S.filter (fun uuid ->
+           match R.get t.r uuid with
+           | Some (`Area _ as a) when Node.parent a = None -> true
+           | _ -> false  (* Clean up invalid areas *)
+       ) in
+-    t.hidden_areas := areas;
+-    t.update_tree t.r
++    restore_hidden_areas t areas;
++    t.on_area_visibility id visible
+ 
+   let client t = t.client
+ end
+diff --git a/lib/ck_model.mli b/lib/ck_model.mli
+index cbc6d0f..2402cf5 100644
+--- a/lib/ck_model.mli
++++ b/lib/ck_model.mli
+@@ -5,5 +5,10 @@ module Make (C : Ck_clock.S) (Git : Git_storage_s.S) (G : sig type t end) (RPC :
+   include Ck_model_s.MODEL with
+     type gui_data = G.t
+ 
+-  val make : ?branch:string -> ?server:Uri.t -> Git.Repository.t -> t Lwt.t
++  (** Apply browser preferences without invoking [on_area_visibility]. *)
++  val restore_hidden_areas : t -> Ck_id.S.t -> unit
++
++  val make : ?branch:string -> ?server:Uri.t ->
++    ?on_area_visibility:(Ck_id.t -> bool -> unit) ->
++    Git.Repository.t -> t Lwt.t
+ end
+diff --git a/tests/test.ml b/tests/test.ml
+index d0ffc62..c202b99 100644
+--- a/tests/test.ml
++++ b/tests/test.ml
+@@ -335,6 +335,38 @@ let day d = Ck_time.make ~year:2015 ~month:4 ~day:d
+ 
+ let suite = 
+   "cue-keeper">:::[
++    "work area preference">:: (fun () ->
++      let module Store = Mem () in
++      let module T = Test_repo(Store)(No_network) in
++      let open T in
++      Test_clock.reset ();
++      run_with_exn (fun () ->
++        Store.Repo.v config >>= fun repo ->
++        let git = Git.make repo task in
++        let saved = ref Ck_id.S.empty in
++        let on_area_visibility id visible =
++          saved := (if visible then Ck_id.S.remove else Ck_id.S.add) id !saved in
++        let open_model () = M.make ~on_area_visibility git in
++        let filters m = match React.S.value (M.tree m) with
++          | `Work (areas, _) -> React.S.value areas
++          | _ -> assert_failure "Expected Work view" in
++        open_model () >>= fun first ->
++        let area, visible = List.hd (filters first) in
++        assert_bool "Area starts visible" visible;
++        let id = M.Item.uuid area in
++        let find m = List.find (fun (a, _) -> M.Item.uuid a = id) (filters m) in
++        M.set_hidden first area false;
++        open_model () >>= fun second ->
++        M.restore_hidden_areas second !saved;
++        let area, visible = find second in
++        assert_bool "Hidden after reopen" (not visible);
++        M.set_hidden second area true;
++        M.restore_hidden_areas first !saved;
++        assert_bool "Visible in first tab after refresh" (snd (find first));
++        M.restore_hidden_areas first (Ck_id.S.singleton id);
++        assert_bool "Restore does not write back" (Ck_id.S.is_empty !saved);
++        Lwt.return_unit)
++    );
+     "delay_rlist">:: (fun () ->
+       let module Store = Mem () in
+       let module T = Test_repo(Store)(No_network) in

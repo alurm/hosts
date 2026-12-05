@@ -21,6 +21,7 @@ in
       ++ [
         ./static-media-types.patch
         ./installable-offline.patch
+        ./remember-work-areas.patch
       ];
 
     postBuild =
