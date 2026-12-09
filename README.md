@@ -1,7 +1,7 @@
-# hosts: Configuration for the computers I use
+# hosts: Configurations for computers I use
 
-- **[pi]**: A NixOS configuration for a Raspberry Pi 5 booting from a Btrfs USB SSD, reachable over Tailscale
-- **[mac]**: A configuration for macOS
+- **[pi]**: NixOS configuration for a Raspberry Pi 5 that boots from a Btrfs-formatted USB SSD and is reachable over Tailscale
+- **[mac]**: macOS configuration
 - **[archive]**: Archived configurations
 
 [pi]: pi
