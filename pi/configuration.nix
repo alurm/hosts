@@ -34,10 +34,10 @@
   nix = {
     settings.experimental-features = ["nix-command" "flakes"];
 
-    # Perform garbage collection daily at 03:15.
     gc = {
       automatic = true;
       options = "--delete-older-than 30d";
+      dates = "monthly";
     };
 
     # Deduplicate the store using hardlinks.
