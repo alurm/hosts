@@ -64,5 +64,7 @@
         LISTEN_ADDR = "/run/miniflux/http.sock";
       };
     };
+
+    rex.enable = true;
   };
 }

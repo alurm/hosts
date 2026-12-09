@@ -7,6 +7,9 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+
     tiddlypwa.url = ./tiddlypwa;
     cuekeeper.url = ./cuekeeper;
   };
@@ -18,6 +21,7 @@
     disko,
     tiddlypwa,
     cuekeeper,
+    rex,
   }: {
     packages = cuekeeper.packages;
 
@@ -31,6 +35,8 @@
         modules = [
           nixos-raspberrypi.nixosModules.raspberry-pi-5.base
           disko.nixosModules.disko
+
+          rex.nixosModules.default
 
           ./disk.nix
           ./configuration.nix
