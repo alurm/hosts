@@ -105,7 +105,9 @@
         # Text editing
 
         helix
-        emacs
+
+        # Installed elsewhere.
+        # emacs
 
         # ## Emacs
         #
