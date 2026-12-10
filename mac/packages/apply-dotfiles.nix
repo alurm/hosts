@@ -21,7 +21,7 @@ writeShellApplication {
     # We want apply-dotfiles to work on uncommitted changes.
     # --quiet --quiet removes warnings for uncommitted changes.
 
-    nix eval mac#home --json --quiet --quiet "$@" |
+    nix eval ~/Code/alurm/hosts/mac#home --json --quiet --quiet "$@" |
     ${json2dir.packages.${system}.default}/bin/json2dir
   '';
 }
