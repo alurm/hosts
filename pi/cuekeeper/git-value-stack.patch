@@ -1,0 +1,59 @@
+--- a/src/git/value.ml
++++ b/src/git/value.ml
+@@ -162,20 +162,34 @@
+         ~bwd:(function Tag tag -> tag | _ -> raise Encore.Bij.Bijection)
+       <$> Tag.format
+ 
++    let value k t =
++      let open Encore.Syntax in
++      kind
++      <$> const k
++      <* (Encore.Bij.char ' ' <$> any)
++      <*> (length <* (Encore.Bij.char '\000' <$> any))
++      <*> t
++
++    let commit_value = value "commit" commit'
++    let tree_value = value "tree" tree
++    let blob_value = value "blob" blob
++    let tag_value = value "tag" tag
++
++    let object_format payload =
++      let open Encore.Syntax in
++      Encore.Bij.(compose obj3) iso <$> payload
++
+     let format =
+       let open Encore.Syntax in
+-      let value k t =
+-        kind
+-        <$> const k
+-        <* (Encore.Bij.char ' ' <$> any)
+-        <*> (length <* (Encore.Bij.char '\000' <$> any))
+-        <*> t
+-      in
+-      Encore.Bij.(compose obj3) iso
+-      <$> (value "commit" commit'
+-          <|> value "tree" tree
+-          <|> value "blob" blob
+-          <|> value "tag" tag)
++      object_format (commit_value <|> tree_value <|> blob_value <|> tag_value)
++
++    (* An enclosing choice keeps the encoder from flushing inside a large tree.
++       When writing, the constructor already determines the correct branch. *)
++    let format_for_write = function
++      | Commit _ -> object_format commit_value
++      | Tree _ -> object_format tree_value
++      | Blob _ -> object_format blob_value
++      | Tag _ -> object_format tag_value
+   end
+ 
+   let format = Syntax.format
+@@ -228,7 +242,8 @@
+ 
+   let to_raw v =
+     let chunk = Int64.to_int (length v) in
+-    Encore.Lavoisier.emit_string ~chunk v (Encore.to_lavoisier format)
++    Encore.Lavoisier.emit_string ~chunk v
++      (Encore.to_lavoisier (Syntax.format_for_write v))
+ 
+   type with_parser = [ `Commit | `Tree | `Tag ]
+ 

@@ -7,6 +7,9 @@
     ocaml-base-compiler = "4.14.2";
   };
   scope = baseScope.overrideScope (_final: prev: {
+    git = prev.git.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./git-value-stack.patch ./git-tree-read.patch];
+    });
     repr = prev.repr.overrideAttrs (old: {
       patches = (old.patches or []) ++ [./repr-stack.patch];
     });
