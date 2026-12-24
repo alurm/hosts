@@ -54,7 +54,7 @@
       paths = with pkgs; [
         # A dummy package to capture all the deps of `home`
 
-        (import ./packages/home.nix {inherit system pkgs home;})
+        (import ./packages/home.nix {inherit pkgs home;})
 
         # A way to apply dotfiles
 

@@ -28,8 +28,9 @@ pkgs: {
 
         set --export PLAN9 ${pkgs.plan9port}/plan9
 
-        # Use the default MacOS monospace font.
-        set --export font /mnt/font/Menlo-Regular/13a/font
+        # # Use the default MacOS monospace font.
+        # Use Maple Mono.
+        set --export font /mnt/font/MapleMonoNormalNL-NF-Regular/13a/font
 
         set --export prompt \n
 
