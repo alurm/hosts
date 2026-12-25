@@ -1,0 +1,11 @@
+theme = "dark_plus"
+
+[editor]
+gutters = ["diagnostics", "diff"]
+
+[editor.file-picker]
+hidden = false
+follow-symlinks = false
+
+[editor.soft-wrap]
+enable = true

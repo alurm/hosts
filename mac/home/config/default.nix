@@ -4,7 +4,8 @@
   full-name,
   email,
   ...
-}: {
+}:
+{
   # Keep this in case I want to use Neovim.
   nvim."init.lua" = builtins.readFile ./neovim/init.lua;
 
@@ -70,6 +71,11 @@
   helix = {
     "config.toml" = builtins.readFile ./helix/config.toml;
     "languages.toml" = builtins.readFile ./helix/languages.toml;
+  };
+
+  mitos = {
+    "config.toml" = builtins.readFile ./mitos/config.toml;
+    "languages.toml" = builtins.readFile ./mitos/languages.toml;
   };
 
   sqlite3.sqliterc = ''
