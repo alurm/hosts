@@ -12,6 +12,8 @@
     # jj fork with colocated worktrees.
     # https://github.com/jj-vcs/jj/pull/8667 plus CLI changes.
     jj.url = "github:alurm/jj?ref=codex/workspace-cli-sync-head";
+
+    devenv.url = "github:cachix/devenv";
   };
 
   outputs = {
@@ -19,6 +21,7 @@
     lsbig,
     json2dir,
     jj,
+    devenv,
     ...
   }: let
     system = "aarch64-darwin";
@@ -27,7 +30,7 @@
       inherit system;
 
       # Unfree software can be listed here.
-      config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) ["claude-code"];
+      config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [];
     };
 
     lib = pkgs.lib;
@@ -87,7 +90,6 @@
         ffmpeg
         typst
         yt-dlp-light
-        claude-code # Do I even need this?
         gh
 
         # Questionable
@@ -159,7 +161,6 @@
         dos2unix
         hyperfine
         jjui
-        lldb # Do we need this?
         pigz
         pngpaste
         qemu
@@ -208,11 +209,10 @@
         # Nix
 
         direnv
-        devenv
+        devenv.packages.${system}.devenv
         nix-direnv
         nil
         nix-tree
-        nixd # Do we need this?
 
         ## A formatter. Seems to be better to me than nixfmt-rfc-style
 

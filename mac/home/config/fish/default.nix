@@ -51,6 +51,7 @@ pkgs: {
         # To allow for local customizations.
         set --export --prepend PATH \
             ~/.cargo/bin \
+            ~/.local/bin \
             # Required for Zed for some reason.
             ~/.nix-profile/bin \
             ()
