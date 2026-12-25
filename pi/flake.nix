@@ -12,6 +12,10 @@
 
     tiddlypwa.url = ./tiddlypwa;
     cuekeeper.url = ./cuekeeper;
+    tsoping = {
+      url = "github:alurm/tsoping";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -22,6 +26,7 @@
     tiddlypwa,
     cuekeeper,
     rex,
+    tsoping,
   }: {
     packages = cuekeeper.packages;
 
@@ -45,6 +50,7 @@
 
           tiddlypwa.nixosModules.default
           cuekeeper.nixosModules.default
+          tsoping.nixosModules.default
         ];
       };
     };

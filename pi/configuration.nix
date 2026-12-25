@@ -66,5 +66,7 @@
     };
 
     rex.enable = true;
+
+    tsoping.enable = true;
   };
 }

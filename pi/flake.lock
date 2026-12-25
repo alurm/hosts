@@ -377,7 +377,8 @@
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_3",
         "rex": "rex",
-        "tiddlypwa": "tiddlypwa"
+        "tiddlypwa": "tiddlypwa",
+        "tsoping": "tsoping"
       }
     },
     "src": {
@@ -456,6 +457,26 @@
         "type": "path"
       },
       "parent": []
+    },
+    "tsoping": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798228141,
+        "narHash": "sha256-XPr+u/Z8jnA8LaBQXhsyNxwgtwZ99oFHnlMlQsprpRA=",
+        "owner": "alurm",
+        "repo": "tsoping",
+        "rev": "a549ca1b1a59703a8fb900922e94198d7e6f4ba4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alurm",
+        "repo": "tsoping",
+        "type": "github"
+      }
     }
   },
   "root": "root",

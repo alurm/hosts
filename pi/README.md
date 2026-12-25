@@ -11,12 +11,14 @@ Kudos to the [nixos-raspberrypi] project for making this easier.
 - **[TiddlyPWA]**: an offline-friendly, encrypted, synced notes app
 - **[Miniflux]**: a minimalistic feed reader
 - **[CueKeeper]**: a TiddlyWiki-inspired Getting Things Done task manager with cross-device sync
+- **[Tsoping]**: a Telegram bot that notifies about new YouTube videos
 
 [Tailscale]: https://tailscale.com
 [Syncthing]: https://syncthing.net
 [TiddlyPWA]: https://tiddly.packett.cool
 [Miniflux]: https://miniflux.app
 [CueKeeper]: https://roscidus.com/blog/blog/2015/04/28/cuekeeper-gitting-things-done-in-the-browser/
+[Tsoping]: https://github.com/alurm/tsoping
 
 ## Installation steps
 
