@@ -1,7 +1,7 @@
 theme = "dark_plus"
 
-[editor]
-gutters = ["diagnostics", "diff"]
+# [editor]
+# gutters = ["diagnostics", "diff"]
 
 [editor.file-picker]
 hidden = false

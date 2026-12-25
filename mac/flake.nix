@@ -80,7 +80,7 @@
         (import ./packages/be-awake-until-lid-opens.nix pkgs)
 
         # A `jujutsu` fork
-        
+
         jj.packages.${system}.default
 
         # Some tools
@@ -106,7 +106,7 @@
 
         # Text editing
 
-        helix
+        # helix
 
         # Installed elsewhere.
         # emacs
