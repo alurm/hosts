@@ -9,3 +9,6 @@ follow-symlinks = false
 
 [editor.soft-wrap]
 enable = true
+
+[keys.normal.space]
+o = "recent_file_picker"
