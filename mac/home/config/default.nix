@@ -35,6 +35,18 @@
       [user]
       name = ${full-name}
       email = ${email}
+
+      [worktree]
+      # Link worktrees and their repository by relative paths,
+      # so that a directory containing both can be moved or renamed.
+      #
+      # To move just a worktree, use git worktree move <from> <to>.
+      # If a worktree or the repository was moved with mv, fix the links
+      # by running git worktree repair <worktree>... in the repository.
+      #
+      # Tradeoff: tools that don't support this (such as Git before 2.48)
+      # can't open repositories with such worktrees.
+      useRelativePaths = true
     '';
     ignore = ''
       .DS_Store
