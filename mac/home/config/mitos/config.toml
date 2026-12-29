@@ -1,11 +1,15 @@
-theme = "dark_plus"
+theme = "light_plus"
 
-# [editor]
+[editor]
+restore-session = false
 # gutters = ["diagnostics", "diff"]
 
 [editor.file-picker]
 hidden = false
 follow-symlinks = false
+
+[editor.whitespace]
+render = "none"
 
 [editor.soft-wrap]
 enable = true

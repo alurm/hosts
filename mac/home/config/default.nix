@@ -88,6 +88,7 @@
   mitos = {
     "config.toml" = builtins.readFile ./mitos/config.toml;
     "languages.toml" = builtins.readFile ./mitos/languages.toml;
+    themes."light_plus.toml" = builtins.readFile ./mitos/themes/light_plus.toml;
   };
 
   sqlite3.sqliterc = ''

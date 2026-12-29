@@ -77,6 +77,7 @@
         # Other scripts and wrappers
 
         (import ./packages/my-acme.nix pkgs)
+        (import ./packages/edit.nix pkgs)
         (import ./packages/be-awake-until-lid-opens.nix pkgs)
 
         # A `jujutsu` fork

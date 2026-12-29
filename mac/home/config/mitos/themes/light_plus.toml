@@ -1,0 +1,52 @@
+# Light counterpart to dark_plus: same roles, colors chosen for white.
+inherits = "dark_plus"
+
+"comment" = { fg = "dark_green", modifiers = ["italic"] }
+"ui.text.focus" = { fg = "#000000", modifiers = ["bold"] }
+"ui.picker.header.column.active" = { fg = "#000000", underline.style = "line" }
+"ui.window" = { fg = "borders" }
+"ui.cursor.match" = { bg = "#dbe6f2", underline.style = "line" }
+"ui.selection" = { bg = "#e5ebf1" }
+"ui.statusline.inactive" = { fg = "text", bg = "widget" }
+"ui.statusline.insert" = { fg = "white", bg = "#795e26" }
+"ui.statusline.select" = { fg = "white", bg = "#af00db" }
+"ui.virtual.whitespace" = { fg = "#c8c8c8" }
+"ui.virtual.wrap" = { fg = "#c8c8c8" }
+"ui.virtual.jump-label" = { fg = "#e51400", modifiers = ["bold"] }
+"ui.highlight.frameline" = { bg = "#ffffb3" }
+"ui.debug.active" = { fg = "#be8700" }
+
+rainbow = ["#0431FA", "#319331", "#7B3814"]
+
+[palette]
+orange = "#b84a10"
+gold = "#a33c0a"
+gold2 = "#9a6700"
+pale_green = "#3b7d0e"
+dark_green = "#6b7f78"
+dark_green2 = "#2ea043"
+light_gray = "#2a2e34"
+light_gray2 = "#2a2e34"
+light_gray3 = "#6c6c6c"
+dark_gray = "#9aa1aa"
+dark_gray2 = "#ffffff"
+dark_gray3 = "#f6f8fb"
+dark_gray4 = "#d3d3d3"
+dark_gray5 = "#868686"
+blue2 = "#2a45cf"
+blue3 = "#2a45cf"
+light_blue = "#0878c9"
+dark_blue = "#cfe3fb"
+dark_blue2 = "#dbe9fb"
+red = "#e51400"
+orange_red = "#cd3131"
+type = "#00806c"
+special = "#cf1f6b"
+variable = "#0878c9"
+fn_declaration = "#8036c9"
+constant = "#3b7d0e"
+background = "#ffffff"
+text = "#2a2e34"
+cursor = "#404040"
+widget = "#f4f5f7"
+borders = "#d9dce1"
