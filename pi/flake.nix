@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
     # nixpkgs isn't used as an input override here to avoid recompiling the kernel.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
     disko = {
